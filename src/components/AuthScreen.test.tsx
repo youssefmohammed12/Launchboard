@@ -44,6 +44,14 @@ afterEach(() => {
 });
 
 describe('API-mode AuthScreen account actions', () => {
+  it('signs in with the shared demo account from the login screen', async () => {
+    const { onLogin } = renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: 'Try the demo account' }));
+    await waitFor(() => {
+      expect(onLogin).toHaveBeenCalledWith('demo@launchboard.app', 'demo-launchboard-2026');
+    });
+  });
+
   it('keeps legacy sign-in flexible while requiring a longer password for new accounts', () => {
     renderScreen();
     expect(screen.getByLabelText('Password')).not.toHaveAttribute('minLength');
