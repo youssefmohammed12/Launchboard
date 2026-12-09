@@ -31,6 +31,11 @@ const buttonClass =
 const linkClass =
   'font-semibold text-accent-dark underline underline-offset-2 hover:text-accent disabled:opacity-50';
 
+// Shared public demo account, seeded with sample opportunities so visitors
+// can explore the authenticated workspace without registering.
+const DEMO_EMAIL = 'demo@launchboard.app';
+const DEMO_PASSWORD = 'demo-launchboard-2026';
+
 export function AuthScreen({
   state,
   busy,
@@ -81,6 +86,19 @@ export function AuthScreen({
       window.history.replaceState(window.history.state, '', nextUrl);
     }
   }, []);
+
+  async function handleDemoLogin() {
+    if (isBusy) return;
+    setFormError(null);
+    setStatusMessage(null);
+    setShowSpamHint(false);
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASSWORD);
+    const result = await onLogin(DEMO_EMAIL, DEMO_PASSWORD);
+    if (!result.ok) {
+      setFormError(result.error);
+    }
+  }
 
   function changeMode(next: AuthMode) {
     setMode(next);
@@ -361,6 +379,27 @@ export function AuthScreen({
               </button>
             </form>
           </>
+        )}
+
+        {mode === 'login' && (
+          <div className="mt-s5 rounded-control border border-border bg-surface px-s4 py-s4 text-center">
+            <p className="text-sm font-semibold">Just exploring?</p>
+            <p className="mt-s1 text-sm text-muted">
+              Try the shared demo account — no sign-up needed. It is preloaded with sample
+              opportunities so you can see every feature right away.
+            </p>
+            <button
+              type="button"
+              className={`${buttonClass} mt-s3 w-full`}
+              disabled={isBusy}
+              onClick={() => void handleDemoLogin()}
+            >
+              Try the demo account
+            </button>
+            <p className="mt-s2 text-xs text-muted">
+              {DEMO_EMAIL} · {DEMO_PASSWORD}
+            </p>
+          </div>
         )}
 
         <div className="mt-s5 flex flex-wrap items-center justify-center gap-x-s3 gap-y-s2 border-t border-border pt-s4 text-center text-sm text-muted">
